@@ -1,0 +1,53 @@
+injectText proc uses ebx esi edi hIn:DWORD,lpszMsg:DWORD
+	LOCAL inputRecords[sizeCommand]:INPUT_RECORD
+	LOCAL nInp:DWORD
+	;-----------------------
+	mov esi,lpszMsg
+	xor ecx,ecx
+	;-----------------------
+@@For:
+	cmp ecx,sizeCommand
+	je @@Ret
+	;-----------------------
+	mov ebx,ecx
+	imul ebx,sizeof INPUT_RECORD
+	;-----------------------
+	lea edi,dword ptr[inputRecords+ebx]
+	lea edi,dword ptr[edi+2]
+	;-----------------------
+	assume edi:ptr KEY_EVENT_RECORD
+	mov [edi].bKeyDown,1
+	mov [edi].wRepeatCount,1
+	movzx ax, byte ptr[esi]
+	mov [edi].wVirtualKeyCode,ax
+	mov [edi].wVirtualScanCode,0
+	mov [edi].uChar,0
+	mov [edi].dwControlKeyState,0
+	assume edi:nothing
+	;-----------------------
+	inc ecx
+	lea esi,dword ptr[esi+1]
+	jmp @@For
+	;-----------------------	
+@@Ret:
+	invoke WriteConsoleInput,hIn,addr inputRecords,sizeCommand,addr nInp
+	;-----------------------
+	ret
+
+injectText endp
+
+
+;=========================================================
+EVENT union
+	KeyEvent				KEY_EVENT_RECORD <>
+	MouseEvent				MOUSE_EVENT_RECORD <>
+	WindowBufferSizeEvent	WINDOW_BUFFER_SIZE_RECORD <>
+	MenuEvent				MENU_EVENT_RECORD <>
+	FocusEvent				FOCUS_EVENT_RECORD <>
+EVENT ends
+
+INPUT_RECORD struct
+	EventType		dw ?
+	Event			EVENT <>
+INPUT_RECORD ends
+;=========================================================

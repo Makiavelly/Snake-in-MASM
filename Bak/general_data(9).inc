@@ -1,0 +1,19 @@
+MAX_STEP							= 10
+
+.data
+	bKey			db 30h ;'0'
+	fGameOver		db 0
+	fCloseConsole	db 0
+	szPathSnd		db "music/hiphop.wav",0
+	szMonFSnd		db "music/3_monolit.wav",0
+	szMeSnd			db "music/itsme.wav",0
+	szFailSnd		db "music/fail.wav",0
+	
+	szOpenCommand	db "open music/1_monolit.wav type waveaudio alias Snd", 0
+
+.data?
+	hStdIn		dd ?
+	hStdOut		dd ?
+	hWind		dd ?
+	
+GameOverMenu	proto
